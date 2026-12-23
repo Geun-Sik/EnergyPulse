@@ -1,0 +1,9 @@
+.env
+.git
+.idea
+data
+stream
+evidence
+dags
+tests
+__pycache__

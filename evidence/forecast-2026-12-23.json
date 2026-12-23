@@ -1,0 +1,72 @@
+{
+  "model": "HistGradientBoostingRegressor",
+  "horizon_minutes": 60,
+  "version": 1798016109521,
+  "train_rows": 84937,
+  "train_target_end_exclusive": "2026-11-01 00:00:00",
+  "test_start": "2026-12-01 00:00:00",
+  "weather_enabled": true,
+  "weather_hourly_rows": 8544,
+  "weather_feature": "ASOS multi-station temperature lagged 24h",
+  "archive_start": "2026-01-01 00:00:00",
+  "archive_end": "2026-12-23 17:50:00",
+  "anomaly_threshold_mw": 3099.14,
+  "test_anomalies": 44,
+  "scores": {
+    "validation": {
+      "model": {
+        "n": 8640,
+        "mae_mw": 665.34,
+        "rmse_mw": 938.45,
+        "mape_pct": 1.043
+      },
+      "persistence": {
+        "n": 8640,
+        "mae_mw": 2133.47,
+        "rmse_mw": 2629.98,
+        "mape_pct": 3.384
+      },
+      "previous_day": {
+        "n": 8640,
+        "mae_mw": 4417.56,
+        "rmse_mw": 6876.77,
+        "mape_pct": 7.059
+      },
+      "start": "2026-11-01 00:00:00",
+      "end": "2026-11-30 23:55:00"
+    },
+    "test": {
+      "model": {
+        "n": 6539,
+        "mae_mw": 695.43,
+        "rmse_mw": 959.75,
+        "mape_pct": 1.005
+      },
+      "persistence": {
+        "n": 6539,
+        "mae_mw": 2093.25,
+        "rmse_mw": 2683.38,
+        "mape_pct": 3.093
+      },
+      "previous_day": {
+        "n": 6534,
+        "mae_mw": 3947.73,
+        "rmse_mw": 6462.69,
+        "mape_pct": 5.907
+      },
+      "start": "2026-12-01 00:00:00",
+      "end": "2026-12-23 17:50:00"
+    }
+  },
+  "latest_forecast": {
+    "target_ts": "2026-12-23 18:50:00",
+    "origin_ts": "2026-12-23 17:50:00",
+    "actual_mw": null,
+    "predicted_mw": 79675.62278768978,
+    "persistence_mw": 79340.9,
+    "seasonal_mw": 79223.2,
+    "split": "future",
+    "anomaly": 0,
+    "version": 1798016109521
+  }
+}

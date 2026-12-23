@@ -1,0 +1,6 @@
+FROM python:3.11-slim
+WORKDIR /srv
+COPY requirements-worker.txt .
+RUN pip install --no-cache-dir -r requirements-worker.txt
+COPY app app
+CMD ["python","-m","app.train"]

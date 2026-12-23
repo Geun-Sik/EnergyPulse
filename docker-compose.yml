@@ -1,0 +1,150 @@
+name: energypulse
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_DB: energy
+      CLICKHOUSE_USER: energy_owner
+      CLICKHOUSE_PASSWORD: ${CH_OWNER_PASSWORD:?set owner password}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - ch_data:/var/lib/clickhouse
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-energy.sql:ro
+      - ./deployment/clickhouse-small.xml:/etc/clickhouse-server/config.d/zz-energy-small.xml:ro
+    networks: [private]
+    mem_limit: 900m
+    cpus: 1.5
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","wget","-q","-O","-","http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 35
+  worker:
+    profiles: [worker]
+    image: energypulse-worker:local
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    environment:
+      CH_URL: http://clickhouse:8123
+      CH_USER: energy_owner
+      CH_PASSWORD: ${CH_OWNER_PASSWORD}
+      KPX_API_KEY: ${KPX_API_KEY:-}
+      ASOS_API_KEY: ${ASOS_API_KEY:-}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+    volumes: ["./app:/srv/app:ro","./data:/srv/data","./evidence:/srv/evidence"]
+    networks: [private]
+    mem_limit: 650m
+    cpus: 1.5
+    depends_on:
+      clickhouse: {condition: service_healthy}
+  collector:
+    profiles: [collector]
+    image: energypulse-worker:local
+    command: ["python","-m","app.collector"]
+    environment:
+      CH_URL: http://clickhouse:8123
+      CH_USER: energy_owner
+      CH_PASSWORD: ${CH_OWNER_PASSWORD}
+      KPX_API_KEY: ${KPX_API_KEY:-}
+      ASOS_API_KEY: ${ASOS_API_KEY:-}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+    volumes: ["./app:/srv/app:ro","./data:/srv/data","./evidence:/srv/evidence"]
+    networks: [private]
+    mem_limit: 650m
+    cpus: 1
+    restart: unless-stopped
+    depends_on:
+      clickhouse: {condition: service_healthy}
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      CH_URL: http://clickhouse:8123
+      CH_USER: energy_reader
+      CH_PASSWORD: ${CH_READER_PASSWORD}
+    volumes: ["./app:/srv/app:ro","./frontend:/srv/frontend:ro"]
+    networks:
+      private:
+      edge:
+        aliases: [energypulse-private-api]
+    ports: ["127.0.0.1:8099:8000"]
+    mem_limit: 160m
+    restart: unless-stopped
+    depends_on:
+      clickhouse: {condition: service_healthy}
+  public_proxy:
+    image: nginx:stable-alpine
+    profiles: [public]
+    user: "101:101"
+    entrypoint: ["nginx","-g","daemon off;"]
+    networks:
+      edge:
+        aliases: [energypulse-public]
+    volumes:
+      - ./deployment/nginx-public.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend:/var/www/energypulse:ro
+    read_only: true
+    tmpfs: ["/tmp:uid=101,gid=101,mode=0700,size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    restart: unless-stopped
+  kafka:
+    profiles: [stream]
+    image: apache/kafka:4.1.0
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_LOG_DIRS: /tmp/energy-kafka
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx256m"
+      KAFKA_NUM_NETWORK_THREADS: 2
+      KAFKA_NUM_IO_THREADS: 3
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_LOG_RETENTION_HOURS: 24
+    mem_limit: 520m
+    cpus: 1
+    networks: [private]
+    healthcheck:
+      test: ["CMD","bash","-c","echo > /dev/tcp/127.0.0.1/9092"]
+      interval: 6s
+      timeout: 8s
+      retries: 25
+      start_period: 12s
+  flink:
+    profiles: [stream]
+    build: ./stream
+    image: energypulse-flink:local
+    environment:
+      CH_URL: http://clickhouse:8123
+      CH_USER: energy_owner
+      CH_PASSWORD: ${CH_OWNER_PASSWORD}
+      KAFKA_BOOTSTRAP: kafka:9092
+    networks: [private]
+    mem_limit: 950m
+    cpus: 1.5
+    volumes: ["./evidence:/evidence"]
+networks:
+  private:
+    driver: bridge
+  edge:
+    external: true
+    name: marketatlas_public_edge
+volumes:
+  ch_data:

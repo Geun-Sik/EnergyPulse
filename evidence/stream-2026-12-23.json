@@ -1,0 +1,11 @@
+{
+  "run_id": "replay-9dada9ca65",
+  "period": "2026-12-16 through 2026-12-22 KST",
+  "unique_observations": 2013,
+  "hours": 168,
+  "in_window_duplicate_events": 2,
+  "out_of_order_pair": 1,
+  "late_events": 1,
+  "mismatches": 0,
+  "alert_rule": "operating reserve <5000 MW illustrative, not official grid emergency threshold"
+}

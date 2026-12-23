@@ -1,0 +1,12 @@
+<clickhouse>
+  <max_server_memory_usage>650000000</max_server_memory_usage>
+  <background_pool_size>16</background_pool_size>
+  <background_merges_mutations_concurrency_ratio>2</background_merges_mutations_concurrency_ratio>
+  <background_schedule_pool_size>32</background_schedule_pool_size>
+  <background_buffer_flush_schedule_pool_size>4</background_buffer_flush_schedule_pool_size>
+  <background_message_broker_schedule_pool_size>4</background_message_broker_schedule_pool_size>
+  <background_distributed_schedule_pool_size>4</background_distributed_schedule_pool_size>
+  <mark_cache_size>33554432</mark_cache_size>
+  <uncompressed_cache_size>16777216</uncompressed_cache_size>
+  <logger><level>warning</level></logger>
+</clickhouse>

@@ -1,0 +1,68 @@
+{
+  "verified_at": "2026-12-23T17:58:34.1836532+09:00",
+  "endpoints": {
+    " page": 200,
+    "api/meta page": 200,
+    "api/series?days=7 page": 200,
+    "api/forecast page": 200,
+    "api/pattern page": 200,
+    "api/stream page": 200,
+    "api/weather page": 200,
+    ".env page": 404,
+    "docs page": 404,
+    "openapi.json page": 404,
+    "data/raw page": 404
+  },
+  "coverage": {
+    "records": 102427,
+    "start": "2026-01-01 00:00:00",
+    "end": "2026-12-23 17:50:00",
+    "peak": 95748.4,
+    "min_operating_reserve": 1146.91,
+    "missing_intervals": 316
+  },
+  "weather": {
+    "records": 42720,
+    "stations": 5,
+    "through": "2026-12-22 23:00:00"
+  },
+  "stream": {
+    "run_id": "replay-9dada9ca65",
+    "period": "2026-12-16 through 2026-12-22 KST",
+    "unique_observations": 2013,
+    "hours": 168,
+    "in_window_duplicate_events": 2,
+    "out_of_order_pair": 1,
+    "late_events": 1,
+    "mismatches": 0,
+    "alert_rule": "operating reserve <5000 MW illustrative, not official grid emergency threshold"
+  },
+  "model_test": {
+    "model": {
+      "n": 6539,
+      "mae_mw": 695.43,
+      "rmse_mw": 959.75,
+      "mape_pct": 1.005
+    },
+    "persistence": {
+      "n": 6539,
+      "mae_mw": 2093.25,
+      "rmse_mw": 2683.38,
+      "mape_pct": 3.093
+    },
+    "previous_day": {
+      "n": 6534,
+      "mae_mw": 3947.73,
+      "rmse_mw": 6462.69,
+      "mape_pct": 5.907
+    },
+    "start": "2026-12-01 00:00:00",
+    "end": "2026-12-23 17:50:00"
+  },
+  "live_observed_at": "2026-12-23 17:50:00",
+  "future": {
+    "target_ts": "2026-12-23 18:50:00",
+    "origin_ts": "2026-12-23 17:50:00",
+    "predicted_mw": 79675.62278768978
+  }
+}
